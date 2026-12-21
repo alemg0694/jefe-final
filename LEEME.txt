@@ -1,0 +1,14 @@
+CÓMO VER EL JEFE EN TU MESA
+1. Subí esta carpeta completa a un hosting gratuito con HTTPS
+   (Netlify Drop: app.netlify.com/drop, o GitHub Pages).
+2. Abrí el link en el celular: Chrome en Android, Safari en iPhone.
+3. Tocá "Ver en mi mesa" y apuntá a una superficie con buena luz.
+
+No funciona abriendo index.html con doble clic: necesita estar en un sitio web.
+
+PARA PROBAR OTRO MODELO (por ejemplo, el de TRELLIS.2)
+Reemplazá jefe.glb por tu archivo, con el mismo nombre.
+En index.html podés cambiar NOMBRE y VIDA.
+Si el modelo no trae animaciones, se ve quieto pero la batalla funciona igual.
+
+model-viewer es de Google, con licencia Apache 2.0.

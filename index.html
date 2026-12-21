@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Ocúlux, jefe final</title>
+<meta name="claude:search" content="Jefe final en 3D animado: un ojo gigante con alas de murciélago, aureola con púas y cola roja. Se gira con el dedo, se ataca con un botón hasta vaciar su barra de vida y vuelve a invocarse. Fondo celeste con trazos de marcador negro.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito+Sans:wght@700;800&display=swap">
+<style>
+:root{--ink:#131118;--paper:#fff;--sky:#38a8e0;--deep:#1c7fb8;--red:#d9202c;--gold:#ffc52e}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--sky);color:var(--ink);font:800 16px/1.4 "Nunito Sans",system-ui,sans-serif;overflow:hidden}
+model-viewer{position:fixed;inset:0;width:100%;height:100%;--poster-color:transparent;--progress-bar-color:var(--gold);background:radial-gradient(circle at 50% 46%,#9adcf8 0,var(--sky) 42%,var(--deep) 100%)}
+model-viewer[ar-status=session-started],model-viewer[ar-status=object-placed]{background:none}
+button{font:400 18px/1 "Bowlby One",Impact,sans-serif;min-height:56px;padding:0 22px;border:4px solid var(--ink);border-radius:16px;color:var(--ink);background:var(--paper);box-shadow:0 5px 0 var(--ink);cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}button:disabled{opacity:.55}
+.hud{position:absolute;top:max(18px,env(safe-area-inset-top));left:16px;right:16px;max-width:620px;margin:auto;text-align:center;pointer-events:none}
+h1{font:400 clamp(28px,8vw,48px)/1.05 "Bowlby One",Impact,sans-serif;margin:0 0 10px;color:var(--paper);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}
+.vida{height:28px;border:4px solid var(--ink);border-radius:14px;background:var(--ink);overflow:hidden}
+.vida i{display:block;height:100%;width:100%;background:var(--red);border-radius:9px;transition:width .3s}
+#msg{display:inline-block;margin:10px 0 0;padding:3px 12px;border-radius:10px;background:var(--paper)}
+#msg:empty{display:none}
+.abajo{position:absolute;left:16px;right:16px;bottom:max(24px,env(safe-area-inset-bottom));display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#atacar{background:var(--red);color:#fff}#ar{background:var(--gold)}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.vida i{transition:none}}
+</style></head><body>
+<!-- Para usar otro jefe: reemplazá jefe.glb por tu modelo y cambiá NOMBRE y VIDA abajo -->
+<model-viewer id="mv" src="jefe.glb" alt="Jefe final: ojo alado con aureola de púas y cola roja" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" camera-controls disable-tap touch-action="none" interaction-prompt="none" camera-orbit="-18deg 82deg 100%" min-camera-orbit="auto 35deg auto" max-camera-orbit="auto 100deg 220%" shadow-intensity="1" shadow-softness=".8" exposure="1.05" tone-mapping="neutral">
+  <span slot="ar-button"></span>
+  <div class="hud"><h1 id="nombre"></h1><div class="vida" id="barra" role="progressbar" aria-label="Vida del jefe" aria-valuemin="0" aria-valuemax="100"><i id="vida"></i></div><p id="msg" role="status">Invocando…</p></div>
+  <div class="abajo"><button id="atacar" disabled>¡Atacar!</button><button id="ar" hidden>Ver en mi mesa</button></div>
+</model-viewer>
+<script type="module" src="model-viewer.min.js"></script>
+<script>{
+const NOMBRE='Ocúlux', VIDA=10;
+const $=i=>document.getElementById(i),mv=$('mv');let vida=VIDA,estado='carga',turno=0;
+$('nombre').textContent=NOMBRE;
+const pinta=()=>{const p=Math.max(0,vida/VIDA*100);$('vida').style.width=p+'%';$('barra').setAttribute('aria-valuenow',Math.round(p))};
+const tiene=n=>mv.availableAnimations.includes(n);
+// Reproduce un clip una vez y después sigue; si el modelo no lo trae, pasa directo
+async function una(n,ms,luego){const t=++turno;if(tiene(n)){mv.animationName=n;await mv.updateComplete;mv.currentTime=0;mv.play({repetitions:1})}setTimeout(()=>t===turno&&luego(),ms)}
+async function reposo(){if(tiene('Reposo'))mv.animationName='Reposo';else if(mv.availableAnimations[0])mv.animationName=mv.availableAnimations[0];await mv.updateComplete;mv.play()}
+function invocar(){estado='entra';vida=VIDA;pinta();$('atacar').disabled=true;$('atacar').textContent='¡Atacar!';$('msg').textContent='¡Apareció el jefe final!';una('Invocacion',1950,()=>{estado='pelea';$('atacar').disabled=false;$('msg').textContent='';reposo()})}
+$('atacar').onclick=()=>{if(estado==='fin')return invocar();if(estado!=='pelea')return;vida--;pinta();
+ if(vida>0){$('msg').textContent=vida<=3?'¡Está furioso!':'';una('Golpe',780,reposo)}
+ else{estado='cae';$('atacar').disabled=true;$('msg').textContent='¡Lo derrotaste!';una('Derrota',2150,()=>{estado='fin';mv.pause();$('atacar').textContent='Invocar de nuevo';$('atacar').disabled=false})}};
+mv.addEventListener('load',()=>{const marco=window.self!==window.top;$('ar').hidden=marco||!mv.canActivateAR;invocar()});
+mv.addEventListener('error',e=>{if(e.detail?.type==='loadfailure')$('msg').textContent='No se pudo cargar jefe.glb. Abrí la página desde un sitio web, no desde el archivo.'});
+$('ar').onclick=()=>mv.activateAR();
+mv.addEventListener('ar-status',e=>{const s=e.detail.status;$('ar').hidden=s==='session-started'||s==='object-placed'||!mv.canActivateAR;if(s==='session-started')$('msg').textContent='Mové el celular despacio sobre la mesa';if(s==='object-placed')$('msg').textContent='';if(s==='failed')$('msg').textContent='Este celular no pudo abrir la realidad aumentada'});
+for(const b of document.querySelectorAll('.abajo button'))b.addEventListener('beforexrselect',e=>e.preventDefault());
+}</script></body></html>
