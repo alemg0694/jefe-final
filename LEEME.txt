@@ -1,9 +1,16 @@
-CÓMO SUBIR A RENATA A GITHUB
+CÓMO SUBIR LOS TRES MONSTRUOS A GITHUB
 1. Abrí tu repositorio y tocá Add file > Upload files.
 2. Arrastrá los archivos sueltos de esta carpeta (no el zip).
 3. Tocá Commit changes y esperá unos minutos.
 4. Abrí el mismo link de antes en el celular.
 
-El archivo jefe.glb anterior ya no se usa: podés borrarlo del repositorio.
-En index.html podés cambiar NOMBRE y VIDA.
+LINK DIRECTO A CADA UNO
+Agregá al final del link: #oculux, #renata o #camila
+
+SUMAR OTRO MONSTRUO
+Subí su archivo .glb y agregá una línea en la lista MONSTRUOS de index.html.
+
+SACAR UNO
+Borrá su línea de la lista MONSTRUOS.
+
 model-viewer es de Google, con licencia Apache 2.0.

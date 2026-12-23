@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>Renata, jefa final</title>
-<meta name="claude:search" content="Jefa final en 3D animada, basada en un dibujo infantil con marcador verde: monstruo de sonrisa enorme, cuernos, garras y brazos rayados con púas. Se gira con el dedo, se ataca con un botón hasta vaciar su barra de vida y vuelve a invocarse. Fondo de hoja de cuaderno.">
+<html lang="es"><head><meta charset="utf-8"><title>Jefes finales en tu mesa</title>
+<meta name="claude:search" content="Tres jefes finales en 3D animados, dos de ellos basados en dibujos infantiles con marcador verde: un ojo alado, un monstruo sonriente y un canguro con colmillos. Se elige uno con las flechas o las pestañas, se gira con el dedo y se ataca hasta vaciar su barra de vida. Fondo de hoja de cuaderno o celeste.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito+Sans:wght@700;800&display=swap">
 <style>
@@ -18,32 +18,54 @@ h1{font:400 clamp(28px,8vw,48px)/1.05 "Bowlby One",Impact,sans-serif;margin:0 0 
 #msg{display:inline-block;margin:10px 0 0;padding:3px 12px;border-radius:10px;background:var(--paper)}
 #msg:empty{display:none}
 .abajo{position:absolute;left:16px;right:16px;bottom:max(24px,env(safe-area-inset-bottom));display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.elegir{position:absolute;left:12px;right:12px;bottom:calc(max(24px,env(safe-area-inset-bottom)) + 74px);max-width:520px;margin:auto;display:flex;gap:8px;justify-content:center;align-items:center}
+.elegir button{min-height:48px;font-size:15px;padding:0 12px;border-width:3px;border-radius:12px;box-shadow:none}.elegir button:active{transform:none}
+.elegir [aria-pressed=true]{background:var(--ink);color:#fff}.elegir .fl{width:48px;padding:0;font-size:22px;flex:none}
+model-viewer.cielo{background:radial-gradient(circle at 50% 46%,#9adcf8 0,#38a8e0 42%,#1c7fb8 100%)}
+@media(max-width:400px){.elegir{gap:5px}.elegir button{font-size:13px;padding:0 9px}.elegir .fl{width:44px;padding:0}}
 #atacar{background:var(--red);color:#fff}#ar{background:var(--gold)}[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.vida i{transition:none}}
 </style></head><body>
-<!-- Para usar otro modelo: reemplazá renata.glb por tu modelo y cambiá NOMBRE y VIDA abajo -->
-<model-viewer id="mv" src="renata.glb" alt="Jefa final: monstruo verde sonriente con cuernos, garras y brazos rayados" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" camera-controls disable-tap touch-action="none" interaction-prompt="none" camera-orbit="-14deg 82deg 100%" min-camera-orbit="auto 35deg auto" max-camera-orbit="auto 100deg 220%" shadow-intensity="1" shadow-softness=".8" exposure="1.05" tone-mapping="neutral">
+<!-- Para sumar un monstruo: subí su archivo .glb y agregá una línea en MONSTRUOS, más abajo -->
+<model-viewer id="mv" ar ar-modes="webxr scene-viewer quick-look" ar-scale="auto" camera-controls disable-tap touch-action="none" interaction-prompt="none" camera-orbit="-14deg 82deg 116%" min-camera-orbit="auto 35deg auto" max-camera-orbit="auto 100deg 220%" shadow-intensity="1" shadow-softness=".8" exposure="1.05" tone-mapping="neutral">
   <span slot="ar-button"></span>
   <div class="hud"><h1 id="nombre"></h1><div class="vida" id="barra" role="progressbar" aria-label="Vida de la jefa" aria-valuemin="0" aria-valuemax="100"><i id="vida"></i></div><p id="msg" role="status">Invocando…</p></div>
+  <div class="elegir" id="elegir" role="group" aria-label="Elegir monstruo"><button class="fl" id="ant" aria-label="Monstruo anterior">‹</button><span id="lista" style="display:contents"></span><button class="fl" id="sig" aria-label="Monstruo siguiente">›</button></div>
   <div class="abajo"><button id="atacar" disabled>¡Atacar!</button><button id="ar" hidden>Ver en mi mesa</button></div>
 </model-viewer>
 <script type="module" src="model-viewer.min.js"></script>
 <script>{
-const NOMBRE='Renata', VIDA=10;
+// Un monstruo por línea. "aparece" es el mensaje de entrada; "vista", el ángulo inicial de la cámara
+const MONSTRUOS=[
+ {id:'oculux',nombre:'Ocúlux',archivo:'jefe.glb',vida:10,aparece:'¡Apareció Ocúlux!',vista:'-18deg 82deg 108%',fondo:'cielo',desc:'Ojo alado con aureola de púas y cola roja'},
+ {id:'renata',nombre:'Renata',archivo:'renata.glb',vida:10,aparece:'¡Apareció Renata!',vista:'-14deg 82deg 116%',fondo:'',desc:'Monstruo verde sonriente con cuernos, garras y brazos rayados'},
+ {id:'camila',nombre:'Camila',archivo:'camila.glb',vida:10,aparece:'¡Apareció Camila!',vista:'8deg 82deg 132%',fondo:'',desc:'Canguro verde con orejas enormes, colmillos, garras y bolsa'},
+];
+let cual=Math.max(0,MONSTRUOS.findIndex(m=>'#'+m.id===location.hash)),VIDA=10;
 const $=i=>document.getElementById(i),mv=$('mv');let vida=VIDA,estado='carga',turno=0;
-$('nombre').textContent=NOMBRE;
+$('lista').append(...MONSTRUOS.map((m,i)=>{const b=document.createElement('button');b.textContent=m.nombre;b.id='ver-'+m.id;b.onclick=()=>i!==cual&&elegir(i);return b}));
+function elegir(i){cual=(i+MONSTRUOS.length)%MONSTRUOS.length;const m=MONSTRUOS[cual];turno++;estado='carga';VIDA=vida=m.vida;
+ $('nombre').textContent=m.nombre;$('msg').textContent='Invocando…';$('atacar').disabled=true;$('ar').hidden=true;pinta();
+ [...$('lista').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===cual));
+ mv.className=m.fondo;mv.alt=m.desc;mv.removeAttribute('animation-name');mv.src=m.archivo;
+ try{history.replaceState(null,'','#'+m.id)}catch{}}
+// Vuelve a mostrarlo de frente aunque antes se haya girado con el dedo
+async function camara(){mv.cameraOrbit='0deg 81deg 116%';await mv.updateComplete;mv.cameraOrbit=MONSTRUOS[cual].vista;await mv.updateComplete;mv.jumpCameraToGoal()}
+$('ant').onclick=()=>elegir(cual-1);$('sig').onclick=()=>elegir(cual+1);
+addEventListener('hashchange',()=>{const i=MONSTRUOS.findIndex(m=>'#'+m.id===location.hash);if(i>=0&&i!==cual)elegir(i)});
 const pinta=()=>{const p=Math.max(0,vida/VIDA*100);$('vida').style.width=p+'%';$('barra').setAttribute('aria-valuenow',Math.round(p))};
 const tiene=n=>mv.availableAnimations.includes(n);
 // Reproduce un clip una vez y después sigue; si el modelo no lo trae, pasa directo
 async function una(n,ms,luego){const t=++turno;if(tiene(n)){mv.animationName=n;await mv.updateComplete;mv.currentTime=0;mv.play({repetitions:1})}setTimeout(()=>t===turno&&luego(),ms)}
 async function reposo(){if(tiene('Reposo'))mv.animationName='Reposo';else if(mv.availableAnimations[0])mv.animationName=mv.availableAnimations[0];await mv.updateComplete;mv.play()}
-function invocar(){estado='entra';vida=VIDA;pinta();$('atacar').disabled=true;$('atacar').textContent='¡Atacar!';$('msg').textContent='¡Apareció la jefa final!';una('Invocacion',1950,()=>{estado='pelea';$('atacar').disabled=false;$('msg').textContent='';reposo()})}
+function invocar(){estado='entra';vida=VIDA;pinta();$('atacar').disabled=true;$('atacar').textContent='¡Atacar!';$('msg').textContent=MONSTRUOS[cual].aparece;una('Invocacion',1950,()=>{estado='pelea';$('atacar').disabled=false;$('msg').textContent='';reposo()})}
 $('atacar').onclick=()=>{if(estado==='fin')return invocar();if(estado!=='pelea')return;vida--;pinta();
- if(vida>0){$('msg').textContent=vida<=3?'¡Está furiosa!':'';una('Golpe',780,reposo)}
+ if(vida>0){$('msg').textContent=vida<=3?'¡Se enfureció!':'';una('Golpe',780,reposo)}
  else{estado='cae';$('atacar').disabled=true;$('msg').textContent='¡Ganaste la batalla!';una('Derrota',2150,()=>{estado='fin';mv.pause();$('atacar').textContent='Invocar de nuevo';$('atacar').disabled=false})}};
-mv.addEventListener('load',()=>{const marco=window.self!==window.top;$('ar').hidden=marco||!mv.canActivateAR;invocar()});
-mv.addEventListener('error',e=>{if(e.detail?.type==='loadfailure')$('msg').textContent='No se pudo cargar renata.glb. Abrí la página desde un sitio web, no desde el archivo.'});
+mv.addEventListener('load',()=>{const marco=window.self!==window.top;$('ar').hidden=marco||!mv.canActivateAR;camara();invocar()});
+mv.addEventListener('error',e=>{if(e.detail?.type==='loadfailure')$('msg').textContent='No se pudo cargar '+MONSTRUOS[cual].archivo+'. Abrí la página desde un sitio web, no desde el archivo.'});
 $('ar').onclick=()=>mv.activateAR();
-mv.addEventListener('ar-status',e=>{const s=e.detail.status;$('ar').hidden=s==='session-started'||s==='object-placed'||!mv.canActivateAR;if(s==='session-started')$('msg').textContent='Mové el celular despacio sobre la mesa';if(s==='object-placed')$('msg').textContent='';if(s==='failed')$('msg').textContent='Este celular no pudo abrir la realidad aumentada'});
-for(const b of document.querySelectorAll('.abajo button'))b.addEventListener('beforexrselect',e=>e.preventDefault());
+mv.addEventListener('ar-status',e=>{const s=e.detail.status;$('elegir').hidden=s==='session-started'||s==='object-placed';$('ar').hidden=s==='session-started'||s==='object-placed'||!mv.canActivateAR;if(s==='session-started')$('msg').textContent='Mové el celular despacio sobre la mesa';if(s==='object-placed')$('msg').textContent='';if(s==='failed')$('msg').textContent='Este celular no pudo abrir la realidad aumentada'});
+for(const b of document.querySelectorAll('.abajo button,.elegir button'))b.addEventListener('beforexrselect',e=>e.preventDefault());
+elegir(cual);
 }</script></body></html>
